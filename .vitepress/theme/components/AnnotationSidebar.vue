@@ -63,16 +63,17 @@
 
                         <!-- Comment view / edit toggle -->
                         <div v-if="editingId !== ann.id">
-                            <p v-if="ann.comment" class="annotation-item__comment">{{ ann.comment }}</p>
+                            <div v-if="ann.comment" class="annotation-item__comment ann-note-content" v-html="noteMarkdownToHtml(ann.comment)"></div>
                             <p v-else class="annotation-item__no-comment">Geen notitie toegevoegd</p>
                         </div>
                         <div v-else class="annotation-item__edit">
-                            <textarea
+                            <AnnotationNoteEditor
                                 v-model="editComment"
-                                class="annotation-dialog__textarea"
-                                rows="2"
+                                compact
+                                :show-hint="false"
                                 placeholder="Voeg een notitie toe..."
-                            ></textarea>
+                                @submit="saveEdit(ann.id)"
+                            />
                             <div class="annotation-item__edit-actions">
                                 <button class="annotation-dialog__btn annotation-dialog__btn--cancel" @click="cancelEdit">
                                     Annuleren
@@ -176,9 +177,10 @@
                         "{{ deleteTarget.selector?.exact }}"
                     </blockquote>
 
-                    <p v-if="deleteTarget.comment" class="ann-modal__note-preview">
-                        <strong>Notitie:</strong> {{ deleteTarget.comment }}
-                    </p>
+                    <div v-if="deleteTarget.comment" class="ann-modal__note-preview">
+                        <strong>Notitie:</strong>
+                        <div class="ann-note-content" v-html="noteMarkdownToHtml(deleteTarget.comment)"></div>
+                    </div>
 
                     <div class="ann-modal__footer">
                         <button class="ann-modal__btn ann-modal__btn--cancel" @click="cancelDelete">
@@ -203,6 +205,8 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vitepress'
 import { useAnnotations, ANNOTATION_COLORS, ANNOTATION_COLOR_NAMES } from '../composables/useAnnotations.js'
 import { usePageSummary } from '../composables/usePageSummary'
+import AnnotationNoteEditor from './AnnotationNoteEditor.vue'
+import { noteMarkdownToHtml } from '../utils/annotationNote.js'
 
 const route = useRoute()
 const { hasSummary } = usePageSummary()

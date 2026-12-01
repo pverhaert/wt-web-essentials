@@ -50,18 +50,14 @@
 
                         <!-- Note -->
                         <div class="ann-modal__section">
-                            <label class="ann-modal__label" for="ann-note-input">Notitie</label>
-                            <textarea
+                            <AnnotationNoteEditor
                                 id="ann-note-input"
-                                ref="noteTextarea"
+                                ref="noteEditor"
                                 v-model="editComment"
-                                class="ann-modal__textarea"
+                                label="Notitie"
                                 placeholder="Voeg een notitie toe... (optioneel)"
-                                rows="4"
-                                @keydown.ctrl.enter="save"
-                                @keydown.meta.enter="save"
-                            ></textarea>
-                            <p class="ann-modal__hint">Ctrl + Enter om op te slaan</p>
+                                @submit="save"
+                            />
                         </div>
 
                         <!-- Footer -->
@@ -112,9 +108,10 @@
                             "{{ annotation?.selector?.exact }}"
                         </blockquote>
 
-                        <p v-if="editComment || annotation?.comment" class="ann-modal__note-preview">
-                            <strong>Notitie:</strong> {{ editComment || annotation?.comment }}
-                        </p>
+                        <div v-if="editComment || annotation?.comment" class="ann-modal__note-preview">
+                            <strong>Notitie:</strong>
+                            <div class="ann-note-content" v-html="noteMarkdownToHtml(editComment || annotation?.comment)"></div>
+                        </div>
 
                         <div class="ann-modal__footer">
                             <button class="ann-modal__btn ann-modal__btn--cancel" @click="confirmingDelete = false">
@@ -138,6 +135,8 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAnnotations, ANNOTATION_COLORS, ANNOTATION_COLOR_NAMES } from '../composables/useAnnotations.js'
+import AnnotationNoteEditor from './AnnotationNoteEditor.vue'
+import { noteMarkdownToHtml } from '../utils/annotationNote.js'
 
 const {
     getAnnotationById,
@@ -152,7 +151,7 @@ const {
 const isOpen           = ref(false)
 const activeId         = ref(null)
 const editComment      = ref('')
-const noteTextarea     = ref(null)
+const noteEditor       = ref(null)
 const confirmingDelete = ref(false)
 
 const annotation = computed(() => activeId.value ? getAnnotationById(activeId.value) : null)
@@ -167,7 +166,7 @@ function openModal(id) {
     editComment.value      = ann.comment || ''
     confirmingDelete.value = false
     isOpen.value           = true
-    nextTick(() => noteTextarea.value?.focus())
+    nextTick(() => noteEditor.value?.focus())
 }
 
 function close() {

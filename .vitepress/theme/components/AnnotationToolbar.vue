@@ -73,18 +73,14 @@
 
                     <!-- Note -->
                     <div class="ann-modal__section">
-                        <label class="ann-modal__label" for="ann-add-note-input">Notitie</label>
-                        <textarea
+                        <AnnotationNoteEditor
                             id="ann-add-note-input"
-                            ref="noteTextarea"
+                            ref="noteEditor"
                             v-model="pendingComment"
-                            class="ann-modal__textarea"
+                            label="Notitie"
                             placeholder="Voeg een notitie toe... (optioneel)"
-                            rows="4"
-                            @keydown.ctrl.enter="saveAnnotation"
-                            @keydown.meta.enter="saveAnnotation"
-                        ></textarea>
-                        <p class="ann-modal__hint">Ctrl + Enter om op te slaan</p>
+                            @submit="saveAnnotation"
+                        />
                     </div>
 
                     <!-- Footer -->
@@ -104,6 +100,7 @@
 import { ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vitepress'
 import { useAnnotations, ANNOTATION_COLORS, ANNOTATION_COLOR_NAMES } from '../composables/useAnnotations.js'
+import AnnotationNoteEditor from './AnnotationNoteEditor.vue'
 
 const route = useRoute()
 const { addAnnotation, applyHighlights } = useAnnotations()
@@ -118,7 +115,7 @@ const showDialog = ref(false)
 const pendingComment = ref('')
 const pendingExact = ref('')
 const selectedColor = ref('yellow')
-const noteTextarea = ref(null)
+const noteEditor = ref(null)
 
 /**
  * We store a CLONED Range (not the live Selection).
@@ -141,6 +138,14 @@ function onSelectionChange() {
     const range = selection.getRangeAt(0)
     const contentEl = document.querySelector('.vp-doc') || document.querySelector('main')
     if (!contentEl || !contentEl.contains(range.commonAncestorContainer)) {
+        visible.value = false
+        return
+    }
+
+    const ancestorEl = range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement
+    if (ancestorEl?.closest('.ann-editor, .annotations-page, [contenteditable="true"]')) {
         visible.value = false
         return
     }
@@ -185,7 +190,7 @@ function handleHighlight() {
     selectedColor.value = 'yellow'
     visible.value = false
     showDialog.value = true
-    nextTick(() => noteTextarea.value?.focus())
+    nextTick(() => noteEditor.value?.focus())
 }
 
 function saveAnnotation() {

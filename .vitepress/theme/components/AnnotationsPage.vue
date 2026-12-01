@@ -151,16 +151,17 @@
 
                             <!-- Edit / view comment -->
                             <div v-if="editingId !== ann.id">
-                                <p v-if="ann.comment" class="annotation-card__comment">{{ ann.comment }}</p>
+                                <div v-if="ann.comment" class="annotation-card__comment ann-note-content" v-html="noteMarkdownToHtml(ann.comment)"></div>
                                 <p v-else class="annotation-card__no-comment">Geen notitie toegevoegd</p>
                             </div>
                             <div v-else class="annotation-card__edit">
-                                <textarea
+                                <AnnotationNoteEditor
                                     v-model="editComment"
-                                    class="annotation-dialog__textarea"
-                                    rows="2"
+                                    compact
+                                    :show-hint="false"
                                     placeholder="Voeg een notitie toe..."
-                                ></textarea>
+                                    @submit="saveEdit(ann.id)"
+                                />
                                 <div class="annotation-item__edit-actions">
                                     <button class="annotation-dialog__btn annotation-dialog__btn--cancel" @click="cancelEdit">
                                         Annuleren
@@ -256,9 +257,10 @@
                             "{{ singleDeleteTarget.selector?.exact }}"
                         </blockquote>
 
-                        <p v-if="singleDeleteTarget.comment" class="ann-modal__note-preview">
-                            <strong>Notitie:</strong> {{ singleDeleteTarget.comment }}
-                        </p>
+                        <div v-if="singleDeleteTarget.comment" class="ann-modal__note-preview">
+                            <strong>Notitie:</strong>
+                            <div class="ann-note-content" v-html="noteMarkdownToHtml(singleDeleteTarget.comment)"></div>
+                        </div>
 
                         <div class="ann-modal__footer">
                             <button class="ann-modal__btn ann-modal__btn--cancel" @click="cancelSingleDelete">
@@ -451,6 +453,8 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAnnotations, ANNOTATION_COLORS, ANNOTATION_COLOR_NAMES } from '../composables/useAnnotations.js'
+import AnnotationNoteEditor from './AnnotationNoteEditor.vue'
+import { noteMarkdownToHtml } from '../utils/annotationNote.js'
 
 const {
     annotations,

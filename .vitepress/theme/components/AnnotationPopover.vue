@@ -7,7 +7,7 @@
                 class="ann-tooltip"
                 :style="tooltipStyle"
             >
-                <span class="ann-tooltip__text">{{ annotation.comment }}</span>
+                <div class="ann-tooltip__text ann-note-content" v-html="noteMarkdownToHtml(annotation.comment)"></div>
                 <span class="ann-tooltip__hint">Klik om te bewerken</span>
             </div>
         </Transition>
@@ -17,6 +17,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAnnotations, ANNOTATION_COLORS } from '../composables/useAnnotations.js'
+import { noteMarkdownToHtml } from '../utils/annotationNote.js'
 
 const { getAnnotationById, getAnnotationIdAtPoint, getHighlightRange } = useAnnotations()
 
@@ -29,16 +30,23 @@ const annotation = computed(() => activeId.value ? getAnnotationById(activeId.va
 
 // ─── Positioning — centered above the highlight rect ───────────────────────
 
+function clampTooltipX(x) {
+    if (typeof window === 'undefined') return x
+    const minX = Math.min(180, window.innerWidth / 2)
+    const maxX = Math.max(window.innerWidth / 2, window.innerWidth - 180)
+    return Math.min(Math.max(x, minX), maxX)
+}
+
 function capturePosition(id, fallbackX, fallbackY) {
     const range = getHighlightRange(id)
     if (range) {
         try {
             const rect = range.getBoundingClientRect()
-            anchorPos.value = { x: rect.left + rect.width / 2, y: rect.top }
+            anchorPos.value = { x: clampTooltipX(rect.left + rect.width / 2), y: rect.top }
             return
         } catch {}
     }
-    anchorPos.value = { x: fallbackX, y: fallbackY }
+    anchorPos.value = { x: clampTooltipX(fallbackX), y: fallbackY }
 }
 
 const tooltipStyle = computed(() => ({
