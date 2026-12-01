@@ -148,7 +148,7 @@ Om effectief met Git te werken, is het belangrijk om het onderliggende model te 
 <GitWorkflowDiagram />
 
 ::: tip Oefen interactief met de ITF Git Workflow
-Wil je de beweging van bestanden stap voor stap in actie zien zonder risico op fouten? Bezoek de interactieve visualisatietool **[ITF Git Workflow](https://itf-git-workflow.netlify.app/)**. In deze webapp simuleer je de belangrijkste Git-commando's en zie je direct hoe bestanden van je werkmap via de staging area en het lokale archief naar GitHub reizen.
+Wil je de beweging van bestanden stap voor stap in actie zien zonder risico op fouten? Bezoek de interactieve visualisatietool **[ITF Git Basics](https://itf-git-basics.netlify.app//)**. In deze webapp simuleer je de belangrijkste Git-commando's en zie je direct hoe bestanden van je werkmap via de staging area en het lokale archief naar GitHub reizen.
 :::
 
 ## De kerncommando's
