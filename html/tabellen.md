@@ -190,8 +190,8 @@ In meer complexe overzichten komt het vaak voor dat een cel zich over meerdere k
 
 Hiervoor gebruik je de attributen `colspan` en `rowspan` op een `<th>` of `<td>`:
 
-- **`<dfn title="Column Span: HTML-attribuut om een cel horizontaal samen te voegen over twee of meer kolommen">colspan="aantal"</dfn>`:** Voegt cellen **horizontaal** samen over meerdere kolommen.
-- **`<dfn title="Row Span: HTML-attribuut om een cel verticaal samen te voegen over twee of meer rijen">rowspan="aantal"</dfn>`:** Voegt cellen **verticaal** samen over meerdere rijen.
+- **<dfn title="Column Span: HTML-attribuut om een cel horizontaal samen te voegen over twee of meer kolommen"><code>colspan="aantal"</code></dfn>:** Voegt cellen **horizontaal** samen over meerdere kolommen.
+- **<dfn title="Row Span: HTML-attribuut om een cel verticaal samen te voegen over twee of meer rijen"><code>rowspan="aantal"</code></dfn>:** Voegt cellen **verticaal** samen over meerdere rijen.
 
 ### Horizontaal samenvoegen met `colspan`
 
