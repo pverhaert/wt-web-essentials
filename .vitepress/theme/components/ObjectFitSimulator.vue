@@ -127,9 +127,16 @@
       <div class="of-preview-stage">
         <div class="of-stage-header">
           <span class="of-stage-title">Visueel resultaat in browser</span>
-          <div class="of-stage-legend">
-            <span class="of-legend-item"><span class="of-legend-box cadre"></span> Kader</span>
-            <span v-if="hasClippedAreas" class="of-legend-item"><span class="of-legend-box ghost"></span> Afgeknipt (Ghost)</span>
+          <div class="of-stage-actions">
+            <div class="of-stage-legend">
+              <span class="of-legend-item"><span class="of-legend-box cadre"></span> Kader</span>
+              <span v-if="hasClippedAreas && showGhost" class="of-legend-item"><span class="of-legend-box ghost"></span> Afgeknipt (Ghost)</span>
+            </div>
+            <label v-if="hasClippedAreas" class="of-ghost-toggle">
+              <input v-model="showGhost" type="checkbox" class="of-ghost-checkbox" />
+              <span class="of-ghost-switch" aria-hidden="true"></span>
+              <span>Toon afgeknipte delen</span>
+            </label>
           </div>
         </div>
 
@@ -143,7 +150,7 @@
           >
             <!-- GHOST LAAG: toont de volledige afbeelding op ware geschaalde positie buiten het kader -->
             <div
-              v-if="hasClippedAreas"
+              v-if="hasClippedAreas && showGhost"
               class="of-ghost-layer"
               :style="ghostLayerStyle"
             >
@@ -158,7 +165,7 @@
             <!-- ECHTE BROWSER KADER (OVERFLOW CLIP) -->
             <div
               class="of-target-frame"
-              :class="{ 'has-ghost-active': hasClippedAreas }"
+              :class="{ 'has-ghost-active': hasClippedAreas && showGhost }"
             >
               <img
                 :src="sampleImgUrl"
@@ -187,6 +194,7 @@ const activeFit = ref<'cover' | 'contain' | 'fill' | 'none' | 'scale-down'>('cov
 const activeRatio = ref<'wide' | 'square' | 'portrait'>('wide')
 const activePos = ref<string>('center center')
 const copied = ref<boolean>(false)
+const showGhost = ref<boolean>(false)
 
 // Sample foto: 800 x 533 pixels (verhouding 3:2 oftewel 1.5)
 const sampleImgUrl = 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&auto=format&fit=crop&q=80'
@@ -732,6 +740,8 @@ async function copyCode() {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 0.6rem 1rem;
   background-color: var(--vp-c-bg-soft, #f8fafc);
   border-bottom: 1px solid var(--vp-c-divider, #e2e8f0);
@@ -740,11 +750,77 @@ async function copyCode() {
   color: var(--vp-c-text-2, #64748b);
 }
 
+.of-stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
 .of-stage-legend {
   display: flex;
   align-items: center;
   gap: 0.85rem;
   font-size: 0.75rem;
+}
+
+.of-ghost-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vp-c-text-1, #334155);
+  cursor: pointer;
+  user-select: none;
+}
+
+.of-ghost-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.of-ghost-switch {
+  position: relative;
+  display: inline-block;
+  width: 30px;
+  height: 17px;
+  background-color: #cbd5e1;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dark .of-ghost-switch {
+  background-color: #475569;
+}
+
+.of-ghost-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.of-ghost-checkbox:checked + .of-ghost-switch {
+  background-color: #e87722;
+}
+
+.of-ghost-checkbox:checked + .of-ghost-switch::after {
+  transform: translateX(13px);
+}
+
+.of-ghost-checkbox:focus-visible + .of-ghost-switch {
+  outline: 2px solid #e87722;
+  outline-offset: 2px;
 }
 
 .of-legend-item {
